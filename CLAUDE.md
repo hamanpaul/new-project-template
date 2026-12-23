@@ -40,7 +40,7 @@ policy_version: 1.0.20
 - `scripts/policy-gate.sh` 以 `policy_check --worktree` 檢查目前工作樹（含未 commit 的變更），由兩處呼叫：
   - Claude Code 的 `Stop` hook（`.claude/settings.json`）：未過時擋下收工並列出缺項，只擋一次
   - `pre-commit`（`.pre-commit-config.yaml`）：任何工具或人 `git commit` 時執行，需先跑一次 `pre-commit install`
-- PR 會帶 label 時（例如 `release:patch`），以 `POLICY_GATE_LABELS=release:patch` 告知；不要為了通過而改規則或關掉 hook
+- PR 會帶 label 時以 `POLICY_GATE_LABELS` 告知，例如 `POLICY_GATE_LABELS=skip-changelog git commit …`；收斂 fragment 的 release 需要 `release:patch,skip-changelog`。Stop hook 看不到單次指令的變數，要設在 `.claude/settings.local.json` 的 `env`。不要為了通過而改規則或關掉 hook
 - 引擎未安裝或版本不符時只警告，不擋；CI 的 Policy Check 才是最終判定
 
 ## 完成任務（claim done）前

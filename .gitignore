@@ -1,0 +1,6 @@
+# 未追蹤的檔案也會被本機 policy 關卡視為變更
+.claude/settings.local.json
+.claude/worktrees/
+.venv/
+__pycache__/
+node_modules/

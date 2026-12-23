@@ -12,3 +12,4 @@ repos:
         language: system
         always_run: true
         pass_filenames: false
+        verbose: true  # 否則引擎未安裝時只顯示 Passed，看不到警告
