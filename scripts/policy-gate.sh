@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # 本機 policy 關卡，pre-commit 與 Claude Code Stop hook 共用；規則全部來自 policy_check。
+# 用法：policy-gate.sh [要檢查的 checkout，預設為本檔所在的 repo]
 #   exit 1：有規則 FAIL。
 #   exit 0：通過，或檢查無法進行（只警告；CI 的 Policy Check 仍會把關）。
 # POLICY_GATE_LABELS：PR 將帶的 labels（逗號分隔），例如 skip-changelog。
 set -uo pipefail
 
-ROOT="$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="$(sed -nE "s/^policy_version:[[:space:]]*[\"']?([0-9][^\"'[:space:]#]*).*/\1/p" "$ROOT/.project-policy.yml")"
+ROOT="${1:-$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+VERSION="$(sed -nE "s/^policy_version:[[:space:]]*[\"']?([0-9][^\"'[:space:]#]*).*/\1/p" "$ROOT/.project-policy.yml" 2>/dev/null)"
 RUNTIME="${PSC_CONVENTIONS_ROOT:-${XDG_DATA_HOME:-${HOME:-}/.local/share}/paulsha-conventions}"
 
 # 已安裝的 runtime bundle 可多版並存，優先取 repo 所 pin 的版本；否則用目前環境的套件。
-# -I、-P：repo 內的同名檔案（例如 logging.py）不得取代引擎要載入的模組。
+# -I、-P、-E：repo 內的同名檔案或 PYTHONPATH 不得取代引擎要載入的模組。
 ENGINE=("$RUNTIME/releases/$VERSION/venv/bin/python" -I)
-[[ -x "${ENGINE[0]}" ]] || ENGINE=(python3 -P)
+[[ -x "${ENGINE[0]}" ]] || ENGINE=(python3 -P -E)
 if ! "${ENGINE[@]}" -c 'import policy_check' >/dev/null 2>&1; then
   echo "policy-gate: WARNING: policy_check $VERSION is not installed; nothing was checked, CI will." >&2
   exit 0

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Stop hook：policy 未過時擋下收工並把缺項交回給 agent；檢查無法進行時只警告。"""
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
 
-GATE = Path("scripts/policy-gate.sh")
+PROJECT = Path(__file__).resolve().parents[2]
+GATE = PROJECT / "scripts" / "policy-gate.sh"
 ADVICE = (
     "Fix these before finishing. If a rule needs a PR label (for example skip-changelog "
     "or release:patch), say so to the user instead of working around it."
@@ -23,12 +23,10 @@ def git_path(path, option):
 
 def checkout(cwd):
     """agent 進入 worktree 後 CLAUDE_PROJECT_DIR 仍是主 checkout，實際工作位置在 cwd。"""
-    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
     top = git_path(cwd, "--show-toplevel") if cwd else None
-    if top and (Path(top) / GATE).is_file():
-        if git_path(top, "--git-common-dir") == git_path(project, "--git-common-dir"):
-            return Path(top)
-    return project
+    if top and git_path(top, "--git-common-dir") == git_path(PROJECT, "--git-common-dir"):
+        return top
+    return str(PROJECT)
 
 
 def main():
@@ -41,7 +39,7 @@ def main():
         return
     try:
         gate = subprocess.run(
-            [str(checkout(event.get("cwd")) / GATE)],
+            [str(GATE), checkout(event.get("cwd"))],
             capture_output=True, encoding="utf-8", errors="replace",
         )
     except OSError as error:
