@@ -2,15 +2,21 @@ name: Policy Check
 
 on:
   pull_request:
+    # 補上豁免 label、修改 PR 標題或內文後都要重評，六個 type 缺一不可
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   workflow_dispatch:
+
+concurrency:
+  group: policy-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   policy:
-    uses: hamanpaul/paulsha-conventions/.github/workflows/reusable-policy-check.yml@e24fbd679d35d04a79ea21aff7733fadebd5e77e  # v1.0.7
+    uses: hamanpaul/paulsha-conventions/.github/workflows/reusable-policy-check.yml@ac4ce62569c9186195ce53d7f63ed75b8bef3b86  # v1.0.20
     with:
       policy_profile: flat
-      policy_version: "1.0.7"
-      policy_engine_ref: e24fbd679d35d04a79ea21aff7733fadebd5e77e
+      policy_version: "1.0.20"
+      policy_engine_ref: ac4ce62569c9186195ce53d7f63ed75b8bef3b86

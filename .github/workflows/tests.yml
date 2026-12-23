@@ -21,7 +21,7 @@ jobs:
       - name: Detect test suite
         id: detect
         run: |
-          if [ -d tests ] && ls tests/test_*.py tests/*_test.py >/dev/null 2>&1; then
+          if [ -d tests ] && [ -n "$(find tests \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit)" ]; then
             echo "has_tests=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_tests=false" >> "$GITHUB_OUTPUT"
